@@ -176,6 +176,7 @@ function create() {
 	titleText.animation.play('idle');
 	titleText.updateHitbox();
 	titleText.visible = false;
+	titleText.antialiasing = Options.antialiasing;
 	add(titleText);
 
 	introTxt = new FlxText();
@@ -198,6 +199,7 @@ function create() {
 	bgDoodles.screenCenter();
 	bgDoodles.color = 0xFFf6ccff;
 	bgDoodles.alpha = 0;
+	bgDoodles.antialiasing = Options.antialiasing;
 	add(bgDoodles);
 
 
