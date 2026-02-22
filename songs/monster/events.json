@@ -1,0 +1,57 @@
+{
+	"events": [
+		{
+			"params": [
+				2,
+				0,
+				0,
+				4,
+				false,
+				"CLASSIC",
+				"In"
+			],
+			"time": 333.333333333333,
+			"name": "Camera Movement"
+		},
+		{
+			"params": [
+				0
+			],
+			"time": 34333.3333333333,
+			"name": "Camera Movement"
+		},
+		{
+			"params": [
+				2,
+				0,
+				0,
+				4,
+				false,
+				"CLASSIC",
+				"In"
+			],
+			"time": 89000,
+			"name": "Camera Movement"
+		},
+		{
+			"params": [
+				0
+			],
+			"time": 112666.666666667,
+			"name": "Camera Movement"
+		},
+		{
+			"params": [
+				2,
+				-50,
+				400,
+				8.5,
+				true,
+				"quad",
+				"InOut"
+			],
+			"time": 136500,
+			"name": "Camera Movement"
+		}
+	]
+}

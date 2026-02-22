@@ -1,0 +1,29 @@
+{
+	"params": [
+		{
+			"name": "Lyrics/Subtitles thingy",
+			"type": "String",
+			"defaultValue": ""
+		},
+		{
+			"name": "Center Text?",
+			"type": "Bool",
+			"defaultValue": false
+		},
+		{
+			"name": "Font",
+			"type": "String",
+			"defaultValue": ""
+		},
+		{
+			"name": "Do Popin Tween?",
+			"type": "Bool",
+			"defaultValue": true
+		},
+		{
+            "name": "Color",
+            "type": "ColorWheel",
+            "defaultValue": "#FFFFFF"
+        }
+	]
+}

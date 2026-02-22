@@ -1,0 +1,17 @@
+{
+	"customValues": {},
+	"color": "#550000",
+	"opponentModeAllowed": false,
+	"icon": "monster",
+	"difficulties": [
+		"easy",
+		"normal",
+		"hard"
+	],
+	"coopAllowed": false,
+	"stepsPerBeat": 4,
+	"displayName": "Monster (D-Sides)",
+	"beatsPerMeasure": 4,
+	"needsVoices": false,
+	"bpm": 180
+}

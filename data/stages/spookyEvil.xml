@@ -1,0 +1,6 @@
+<!DOCTYPE codename-engine-stage>
+<stage folder="backgrounds/week2" name="spookyEvil" zoom="0.55">
+	<girlfriend y="150" x="440" scrollx="1"/>
+	<dad x="-135" y="250"/>
+	<boyfriend x="995" y="145"/>
+</stage>

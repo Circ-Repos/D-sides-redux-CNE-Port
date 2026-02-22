@@ -1,0 +1,5 @@
+<!DOCTYPE codename-engine-character>
+<character sprite="Monster/MonsterAnims" holdTime="6.1">
+	<anim name="anim2" anim="MonsterAnim2"/>
+	<anim name="intro" anim="MonsterIntro"/>
+</character>
