@@ -1,9 +1,14 @@
 {
 	"bookmarks": [
 		{
-			"name": "I'm a real MONSTER",
+			"time": 1055.81087670898,
 			"color": "#FF0000",
-			"time": 1055.81087670898
+			"name": "I'm a real MONSTER"
+		},
+		{
+			"name": "I'm CHESTER",
+			"color": "#00FF21",
+			"time": 1871.91723632813
 		}
 	],
 	"events": [
@@ -106,16 +111,41 @@
 		},
 		{
 			"params": [
-				0
+				0,
+				0,
+				0,
+				4,
+				false,
+				"CLASSIC",
+				"In"
 			],
 			"time": 136000,
 			"name": "Camera Movement"
 		},
 		{
 			"params": [
-				1
+				2,
+				0,
+				0,
+				1.5,
+				true,
+				"quad",
+				"InOut"
 			],
-			"time": 178666.666666667,
+			"time": 156000,
+			"name": "Camera Movement"
+		},
+		{
+			"params": [
+				0,
+				0,
+				0,
+				4,
+				false,
+				"CLASSIC",
+				"In"
+			],
+			"time": 173333.333333333,
 			"name": "Camera Movement"
 		},
 		{
@@ -974,7 +1004,7 @@
 				},
 				{
 					"id": 0,
-					"sLen": 333.333333333401,
+					"sLen": 333.333333333459,
 					"time": 88333.3333333333,
 					"type": 0
 				},
@@ -1070,7 +1100,7 @@
 				},
 				{
 					"id": 2,
-					"sLen": 583.333333333401,
+					"sLen": 583.333333333459,
 					"time": 92333.3333333333,
 					"type": 0
 				},
@@ -1166,7 +1196,7 @@
 				},
 				{
 					"id": 1,
-					"sLen": 250.000000000087,
+					"sLen": 250.000000000131,
 					"time": 97333.3333333333,
 					"type": 0
 				},
@@ -3746,7 +3776,8 @@
 			"type": 0,
 			"characters": [
 				"monster",
-				"monster-Anims"
+				"monster-Anims",
+				"monster-dark"
 			],
 			"strumPos": [
 				0,
@@ -3757,8 +3788,6 @@
 		},
 		{
 			"keyCount": 4,
-			"strumScale": 1,
-			"position": "boyfriend",
 			"notes": [
 				{
 					"id": 1,
@@ -3834,7 +3863,7 @@
 				},
 				{
 					"id": 0,
-					"sLen": 416.666666666701,
+					"sLen": 416.66666666673,
 					"time": 49333.3333333334,
 					"type": 0
 				},
@@ -3930,13 +3959,13 @@
 				},
 				{
 					"id": 2,
-					"sLen": 416.666666666701,
+					"sLen": 416.666666666722,
 					"time": 54833.3333333334,
 					"type": 0
 				},
 				{
 					"id": 1,
-					"sLen": 583.333333333299,
+					"sLen": 583.333333333278,
 					"time": 55333.3333333334,
 					"type": 0
 				},
@@ -4230,7 +4259,7 @@
 				},
 				{
 					"id": 1,
-					"sLen": 583.333333333401,
+					"sLen": 583.333333333459,
 					"time": 87333.3333333333,
 					"type": 0
 				},
@@ -4284,7 +4313,7 @@
 				},
 				{
 					"id": 0,
-					"sLen": 166.666666666744,
+					"sLen": 166.666666666802,
 					"time": 97333.3333333333,
 					"type": 0
 				},
@@ -4716,7 +4745,7 @@
 				},
 				{
 					"id": 1,
-					"sLen": 583.333333333401,
+					"sLen": 583.333333333459,
 					"time": 127333.333333333,
 					"type": 0
 				},
@@ -5057,31 +5086,46 @@
 					"type": 0
 				}
 			],
-			"characters": [
-				"bf-costume"
-			],
-			"type": 1,
-			"visible": true,
+			"position": "boyfriend",
+			"strumScale": 1,
 			"strumSpacing": 1,
+			"visible": true,
+			"type": 1,
+			"characters": [
+				"bf-costume",
+				"bf-costume-anims",
+				"bf-costume-dark"
+			],
 			"strumPos": [
 				0,
 				50
 			],
-			"strumLinePos": 0.75,
-			"vocalsSuffix": "-player"
+			"vocalsSuffix": "-player",
+			"strumLinePos": 0.75
 		},
 		{
 			"keyCount": 4,
-			"position": "girlfriend",
 			"notes": [],
-			"characters": [
-				"gf-costume"
-			],
+			"position": "girlfriend",
+			"strumScale": 1,
+			"strumSpacing": 1,
+			"visible": false,
 			"type": 2,
-			"visible": false
+			"characters": [
+				"gf-costume",
+				"gf-costume-dark"
+			],
+			"strumPos": [
+				0,
+				50
+			],
+			"vocalsSuffix": "",
+			"strumLinePos": 0.25
 		},
 		{
 			"keyCount": 4,
+			"strumScale": 1,
+			"position": "dad",
 			"notes": [
 				{
 					"id": 3,
@@ -5426,25 +5470,23 @@
 					"type": 0
 				}
 			],
-			"position": "dad",
-			"strumScale": 1,
-			"strumSpacing": 1,
-			"visible": false,
-			"type": 0,
 			"characters": [
 				"monsterlemon"
 			],
+			"type": 0,
+			"visible": false,
+			"strumSpacing": 1,
 			"strumPos": [
 				0,
 				50
 			],
-			"vocalsSuffix": "",
-			"strumLinePos": 0.25
+			"strumLinePos": 0.25,
+			"vocalsSuffix": ""
 		}
 	],
 	"codenameChart": true,
-	"chartVersion": "1.6.0",
 	"scrollSpeed": 2.5,
+	"chartVersion": "1.6.0",
 	"noteTypes": [
 		"Hey!",
 		"Note Type 1"

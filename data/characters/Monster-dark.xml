@@ -1,0 +1,9 @@
+<!DOCTYPE codename-engine-character>
+<character sprite="Monster/Dark" camx="79" camy="-6" x="70" y="-50" icon="Monster">
+	<anim name="idle" anim="MonsterIdle"/>
+	<anim name="singLEFT" anim="MonsterLeft" x="-16" y="-46"/>
+	<anim name="singDOWN" anim="monsterDown" x="21" y="-162"/>
+	<anim name="singUP" anim="MonsterUp" x="-36" y="42"/>
+	<anim name="singRIGHT" anim="MonsterRight" x="-17" y="-50"/>
+	<anim name="hey" anim="MonsterLaugh" x="-56" y="110"/>
+</character>

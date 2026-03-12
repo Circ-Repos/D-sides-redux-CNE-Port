@@ -121,7 +121,9 @@ function snapCamToPos(x, y) {
 	camFollow.setPosition(x, y);
 	FlxG.camera.snapToTarget();
 }
-
+// function getCharCam(who:Character, whataxis:String){
+// 	trace(who.getCameraPosition());
+// }
 function onCountdown(e) e.cancel();
 
 function stepHit(){
@@ -138,8 +140,9 @@ function stepHit(){
 			PlayState.instance.defaultCamZoom = 1.105;
 			PlayState.instance.camZooming = true;
 		case 288:
-			dadCam[0] = 200;
-			FlxTween.tween(camFollow, {x: 200}, 5);
+			
+			dadCam = [325, 525];
+			FlxTween.tween(camFollow, {x: 325}, 5);
 			FlxTween.tween(FlxG.camera, {zoom: 1}, 5);
 			PlayState.instance.defaultCamZoom = 1;
 			boyfriend.danceInterval = 4;
@@ -148,7 +151,7 @@ function stepHit(){
 
 			FlxG.camera.zoom = 1.3;
 			PlayState.instance.defaultCamZoom = 1.3;
-			snapCamToPos(1250, 575);
+			snapCamToPos(1250, 575, false);
 			boyfriend.playAnim('singUP');
 		case 372:
 			snapCamToPos(200, 450);
@@ -260,7 +263,7 @@ function stepHit(){
 			PlayState.instance.strumLines.members[3].characters[0].playAnim('intro', true);
 		case 1820:
 			//camLock = false;
-
+			//getCharCam(gf,'x');
 			FlxTween.tween(warning, {alpha: 1}, 2);
 			FlxTween.tween(warningTxt, {alpha: 1}, 2);
 		case 1888:
@@ -271,28 +274,24 @@ function stepHit(){
 			var strum2X = 0;
 			strum1X = StrumLine.calculateStartingXPos(0.75, 1, 1, 4);
 			strum2X = StrumLine.calculateStartingXPos(0.5, 1, 1, 4);
+			//FlxTween.tween(PlayState.instance.camFollow, {x: dadCam[0], y: dadCam[1]}, 1.5, {ease: FlxEase.quadInOut});
+
 			for(i in 0...4){ 
 				FlxTween.tween(cpuStrums.members[i], {x: strum2X + (i * 113)}, 0.6, {ease: FlxEase.circOut});
-				FlxTween.tween(playerStrums.members[i], {x: 2000}, 0.6, {ease: FlxEase.circOut});
+				FlxTween.tween(playerStrums.members[i], {x: strum1X + (i * 113)}, 0.6, {ease: FlxEase.circOut});
 			}
 			player.cpu = true; //DUDE THIS WORKED 1st TRY NO JOKE
 			cpu.cpu = false; //this is funny
 		case 1872:
-			FlxTween.tween(PlayState.instance.camFollow, {x: gf.cameraOffset.x, y: gf.cameraOffset.y}, 1.5, {ease: FlxEase.quartOut});
+			var camArray = [0,0];
+			camArray = gfCam;
 			FlxTween.tween(PlayState.instance, {defaultCamZoom: 0.5}, 1.5, {ease: FlxEase.quadInOut});
+			
 			//camLock = true;
 			
 		case 2080: //uncontrol dad
 			player.cpu = false;
 			cpu.cpu = true; //this is funny
-			var strum1X = 0;
-			var strum2X = 0;
-			strum1X = StrumLine.calculateStartingXPos(0.75, 1, 1, 4);
-			strum2X = StrumLine.calculateStartingXPos(0.25, 1, 1, 4);
-			for(i in 0...4){ 
-				FlxTween.tween(cpuStrums.members[i], {x: strum2X + (i * 113)}, 0.6, {ease: FlxEase.circOut});
-				FlxTween.tween(playerStrums.members[i], {x: strum1X + (i * 113)}, 0.6, {ease: FlxEase.circOut});
-			}
 		case 2086:
 			dad.visible = false;
 			// monsterAnims.revive();
@@ -305,18 +304,271 @@ function stepHit(){
 			FlxTween.tween(PlayState.instance, {defaultCamZoom: 1.125}, 5.25, {ease: FlxEase.quadInOut});
 			for (i in creatureFeature.members)
 				FlxTween.tween(i, {alpha: 0}, 6);
-
+			var strum1X = 0;
+			var strum2X = 0;
+			strum1X = StrumLine.calculateStartingXPos(0.75, 1, 1, 4);
+			strum2X = StrumLine.calculateStartingXPos(0.25, 1, 1, 4);
+			for(i in 0...4){ 
+				//FlxTween.tween(cpuStrums.members[i], {x: strum2X + (i * 113)}, 0.6, {ease: FlxEase.circOut});
+				FlxTween.tween(playerStrums.members[i], {x: strum1X + (i * 113)}, 0.6, {ease: FlxEase.circOut});
+			}
 			// FlxTimer.wait(3, () -> {
 			// 	thoughtBubble.visible = true;
 			// 	thoughtBubble.animation.play('bubble', true);
 			// });
-
+			new FlxTimer().start(3,function(t)
+			{
+				thoughtBubble.visible = true;
+				thoughtBubble.animation.play('bubble', true);
+			});
+			new FlxTimer().start(5,function(t)
+			{
+				PlayState.instance.strumLines.members[1].characters[0].visible = false;
+			});
 			// FlxTimer.wait(5, ()->{
 			// 	boyfriend.visible = false;
 			// });
+			FlxTween.tween(PlayState.instance.camFollow, {x: dadCam[0], y: dadCam[1]}, 1.5, {ease: FlxEase.quadInOut});
+
+		case 2144:
+			camFollow.y += 100;
+			FlxTween.tween(camHUD, {alpha: 0}, 0.125);
+			FlxTween.cancelTweensOf(PlayState.instance, defaultCamZoom);
+			defaultCamZoom = 0.9;
+
+			thoughtBubble.animation.play('pop', true);
+			snapCamToPos(325, 450, true);
+			new FlxTimer().start(0.5,function(t)
+			{
+			 	thoughtBubble.visible = false;
+			 	thoughtBubble.kill();
+			});
+			// FlxTimer.wait(0.5, () -> {
+			// 	thoughtBubble.visible = false;
+			// 	thoughtBubble.kill();
+			// });
+		case 2170:
+			snapCamToPos(1250, 635, true);
+			PlayState.instance.strumLines.members[1].characters[0].visible = true;
+			PlayState.instance.strumLines.members[1].characters[0].alpha = 1;
+			
+			//boyfriend.playAnimForDuration('hey', 0.6, true);
+			PlayState.instance.strumLines.members[1].characters[0].playAnim('hey', true, 'SING', false, 0);
+		case 2176:
+			snapCamToPos(325, 525, true);
+			PlayState.instance.strumLines.members[1].characters[0].alpha = 0;
+			PlayState.instance.strumLines.members[1].characters[1].visible = true;
+			PlayState.instance.strumLines.members[1].characters[1].alpha = 1;
+		case 2218:
+			snapCamToPos(1250, 635, true);
+			camGame.zoom = 0.9;
+			defaultCamZoom = 0.9;
+
+			PlayState.instance.strumLines.members[1].characters[0].visible = false;
+			PlayState.instance.strumLines.members[1].characters[1].visible = true;
+			PlayState.instance.strumLines.members[1].characters[1].animation.play('blah', true);
+		case 2232:
+			snapCamToPos(325, 525, true);
+
+			camGame.zoom = 0.7;
+			defaultCamZoom = 0.7;
+		case 2246:
+			snapCamToPos(1250, 615, true);
+			defaultCamZoom = 0.9;
+			camGame.zoom = 0.9;
+			camGame.zoom += 0.1;
+
+			PlayState.instance.strumLines.members[1].characters[1].animation.play('laugh', true, 'LOCK', false, 0);
+		case 2250:
+			camGame.zoom += 0.1;
+
+			PlayState.instance.strumLines.members[1].characters[1].animation.play('laugh', true, 'LOCK', false, 0);
+		case 2254:
+			snapCamToPos(325, 525, true);
+
+			camGame.zoom = 0.8;
+			defaultCamZoom = 0.8;
+		case 2286:
+			snapCamToPos(1250, 615, true);
+
+			PlayState.instance.strumLines.members[1].characters[1].animation.play('taunt', true, 'LOCK', false,0);
+		case 2296:
+			snapCamToPos(325, 525, true);
+			defaultCamZoom = 0.7;
+			camGame.zoom = 0.7;
+			PlayState.instance.strumLines.members[1].characters[0].alpha = 1;
+			PlayState.instance.strumLines.members[1].characters[0].visible = true;
+
+			PlayState.instance.strumLines.members[1].characters[1].visible = false;
+		case 2272:
+			FlxTween.tween(PlayState.instance, {defaultCamZoom: 0.8}, 4, {ease: FlxEase.quadInOut});
+		case 2316:
+			FlxTween.cancelTweensOf(PlayState.instance, defaultCamZoom);
+			FlxG.camera.shake(0.005, 0.125);
+			bgCam.shake(0.005, 0.125);
+			defaultCamZoom = 1;
+		case 2336:
+			defaultCamZoom = 0.825;
+			camFollow.x += 325;
+			FlxG.camera.shake(0.005, 0.125);
+			bgCam.shake(0.005, 0.125);
+
+			black.camera = camOther;
+			FlxTween.tween(black, {alpha: 1}, 1, {startDelay: 0.2});
+			FlxTween.tween(PlayState.instance, {defaultCamZoom: 0.7}, 1.75, {ease: FlxEase.quadInOut, startDelay: 0.2});
+		case 2364:
+			camGame.filters = [new ShaderFilter(high)];
+			camGame.zoom = 1;
+			defaultCamZoom = 1;
+			FlxTween.tween(camHUD, {alpha: 1}, 1);
+			black.alpha = 0;
+			//cutscene.play(); //cutscene video stuff
+			PlayState.instance.strumLines.members[0].characters[1].alpha = 0;
+			PlayState.instance.strumLines.members[0].characters[2].alpha = 1;
+
+			PlayState.instance.strumLines.members[0].characters[1].visible = false;
+			PlayState.instance.strumLines.members[0].characters[2].visible = true;
+		case 2432:
+			var strum1X = 0;
+			var strum2X = 0;
+			strum1X = StrumLine.calculateStartingXPos(0.5, 1, 1, 4);
+			strum2X = StrumLine.calculateStartingXPos(-5, 1, 1, 4);
+			for(i in 0...4){ 
+				playerStrums.members[i].alpha = 1;
+				FlxTween.tween(cpuStrums.members[i], {x: strum2X + (i * 113)}, 0.6, {ease: FlxEase.circOut});
+				FlxTween.tween(playerStrums.members[i], {x: strum1X + (i * 113)}, 0.6, {ease: FlxEase.circOut});
+			}
+			isCameraOnForcedPos = false;
+			defaultCamZoom = 0.625;
+			camZoomingMult = 2.25;
+			camHUD.alpha = 1;
+			FlxG.camera.flash(FlxColor.WHITE, 1);
+			black.alpha = 0;
+			bg.animation.play('evil', true);
+			snapCamToPos(gf.getCameraPosition(), true);
+			PlayState.instance.strumLines.members[0].characters[0].visible = false;
+			PlayState.instance.strumLines.members[1].characters[0].visible = false;
+			PlayState.instance.strumLines.members[1].characters[1].visible = false;
+			PlayState.instance.strumLines.members[2].characters[0].visible = false;
+
+			PlayState.instance.strumLines.members[2].characters[1].alpha = 1;
+			PlayState.instance.strumLines.members[0].characters[2].alpha = 1;
+			PlayState.instance.strumLines.members[1].characters[2].alpha = 1;
+
+			for (i in creatureFeature.members)
+				i.visible = true;
+
+			PlayState.instance.strumLines.members[0].characters[2].setPosition(0, FlxG.height);
+			PlayState.instance.strumLines.members[1].characters[2].camera = camHUD;
+			PlayState.instance.strumLines.members[0].characters[2].camera = camHUD;
+			PlayState.instance.strumLines.members[1].characters[2].setPosition(0 - 200, FlxG.height);
+
+			PlayState.instance.strumLines.members[1].characters[2].setPosition(825, FlxG.height);
+
+			FlxTween.tween(PlayState.instance.strumLines.members[0].characters[2], {y: 90}, 1, {ease: FlxEase.circOut});
+			FlxTween.tween(PlayState.instance.strumLines.members[1].characters[2], {y: 350}, 1, {startDelay: 1.625, ease: FlxEase.circOut});
+
+			wave.waveFrequency = 8;
+			wave.waveAmplitude = 0.06125 * 1.25;
+			wave.waveSpeed = 2.5;
+			geeked = true;
+			highamnt = 0.425;
+
 	}
 }
+/*
 
+
+		modManager.queueFuncOnce(2218, (s, s2) -> {
+			snapCamToPos(1250, 635, true);
+			camGame.zoom = 0.9;
+			defaultCamZoom = 0.9;
+
+			boyfriend.visible = false;
+			bfAnim.visible = true;
+			bfAnim.animation.play('blah', true);
+		});
+
+		modManager.queueFuncOnce(2232, (s, s2) -> {
+			snapCamToPos(325, 525);
+
+			camGame.zoom = 0.7;
+			defaultCamZoom = 0.7;
+		});
+
+		modManager.queueFuncOnce(2246, (s, s2) -> {
+			snapCamToPos(1250, 615, true);
+			defaultCamZoom = 0.9;
+			camGame.zoom = 0.9;
+			camGame.zoom += 0.1;
+
+			bfAnim.animation.play('laugh', true);
+		});
+		modManager.queueFuncOnce(2250, (s, s2) -> {
+			camGame.zoom += 0.1;
+
+			bfAnim.animation.play('laugh', true);
+		});
+		modManager.queueFuncOnce(2254, (s, s2) -> {
+			snapCamToPos(325, 525);
+
+			camGame.zoom = 0.8;
+			defaultCamZoom = 0.8;
+		});
+
+		modManager.queueFuncOnce(2286, (s, s2) -> {
+			snapCamToPos(1250, 615, true);
+
+			bfAnim.animation.play('taunt', true);
+		});
+
+		modManager.queueFuncOnce(2296, (s, s2) -> {
+			snapCamToPos(325, 525);
+			defaultCamZoom = 0.7;
+			camGame.zoom = 0.7;
+			boyfriend.visible = true;
+			bfAnim.visible = false;
+		});
+
+		modManager.queueFuncOnce(2272, (s, s2) -> {
+			FlxTween.tween(PlayState.instance, {defaultCamZoom: 0.8}, 4, {ease: FlxEase.quadInOut});
+		});
+
+		modManager.queueFuncOnce(2316, (s, s2) -> {
+			FlxTween.cancelTweensOf(PlayState.instance, ['defaultCamZoom']);
+			FlxG.camera.shake(0.005, 0.125);
+			bgCam.shake(0.005, 0.125);
+			defaultCamZoom = 1;
+		});
+
+		modManager.queueFuncOnce(2336, (s, s2) -> {
+			defaultCamZoom = 0.825;
+			camFollow.x += 325;
+			FlxG.camera.shake(0.005, 0.125);
+			bgCam.shake(0.005, 0.125);
+
+			black.camera = camOther;
+			FlxTween.tween(black, {alpha: 1}, 1, {startDelay: 0.2});
+			FlxTween.tween(PlayState.instance, {defaultCamZoom: 0.7}, 1.75, {ease: FlxEase.quadInOut, startDelay: 0.2});
+		});
+
+		modManager.queueFuncOnce(2364, (s, s2) -> {
+			camGame.filters = [new ShaderFilter(high)];
+			camGame.zoom = 1;
+			defaultCamZoom = 1;
+			FlxTween.tween(camHUD, {alpha: 1}, 1);
+			cutscene.play();
+
+			monsterAnims.visible = false;
+			dad.visible = true;
+
+			FlxTimer.wait(0.5, monsterAnims.kill);
+
+			changeCharacter('bf-monster-dark', 0);
+			changeCharacter('monster-dark', 1);
+			changeCharacter('gf-monster-dark', 2);
+		});
+*/
 	// 	modManager.queueFuncOnce(2086, (s, s2) -> {
 
 	// 	});
@@ -366,6 +618,8 @@ var warningTxt;
 var middleXPos = 415;
 
 function postCreate() {
+	PlayState.instance.strumLines.members[0].characters[2].alpha = PlayState.instance.strumLines.members[0].characters[1].alpha = PlayState.instance.strumLines.members[1].characters[2].alpha = PlayState.instance.strumLines.members[1].characters[1].alpha = PlayState.instance.strumLines.members[2].characters[1].alpha = 0;
+
 	testCube = new FlxSprite(0,0); //was for testing the modchart
 	testCube.makeGraphic(100,100,FlxColor.RED);
 	testCube.camera = camHUD;
@@ -386,7 +640,7 @@ function postCreate() {
 	warning.x = FlxG.width - warning.width - 20;
 	warning.alpha = 0;
 	add(warning);
-	dadCam = [-135, 450];
+	dadCam = [325, 525];
 	bfCam = [995, 450];
 	gfCam = [800, 450];
 	warningTxt = new FlxText();
@@ -448,6 +702,9 @@ function postCreate() {
 		// add(monsterAnims);
 		gf.camera = bgCam;
 		relayer(gf, 99);
+		PlayState.instance.strumLines.members[1].characters[1].x = bf.x + 55;
+		PlayState.instance.strumLines.members[1].characters[1].y = bf.y + 300 - 50;
+
 		// bfAnim = new FlxSprite(boyfriendGroup.x + 55, boyfriendGroup.y + boyfriend.y - 150).setFrames(Paths.getSparrowAtlas('cutscenes/monster/BFAnims'));
 		// bfAnim.animation.addByPrefix('taunt', 'BFCooCoo', 24, true);
 		// bfAnim.animation.addByPrefix('laugh', 'BFLaugh', 24, true);
@@ -580,6 +837,7 @@ function postCreate() {
 	// 	camZooming = true;
 	// 	grayscale.saturation = 0;
 	// }
+	PlayState.instance.defaultCamZoom = 0.75;
 	}
 	
 }
@@ -590,8 +848,8 @@ function onSongStart() {
 		camIntro = true;
 		var time = 20;
 		FlxTween.tween(FlxG.camera, {zoom: 1.3}, time);
-		FlxTween.tween(camFollow, {x: 0, y: 500}, time * 0.5, {startDelay: time * 0.5});
-		camFollow.x = (800);
+		FlxTween.tween(camFollow, {x: dadCam[0] - 120, y: 500}, time/2, {startDelay: time/2});
+		camFollow.x = (gfCam[0]);
 		camFollow.y = (450);
 		FlxTween.tween(black, {alpha: 0}, 22, {ease: FlxEase.quadInOut});
 		FlxTween.tween(wave, {waveFrequency: 0, waveAmplitude: 0}, 17, {ease: FlxEase.quadInOut, startDelay: 8});
@@ -711,75 +969,170 @@ function update(elapsed) {
 					FlxTween.tween(h, {angle: 0}, 0.75, {ease: FlxEase.quadOut});
 				}
 
-				// for (i in creatureFeature.members) {
-				// 	i.animation.play('cheer', true);
-				// 	i.animation.finishCallback = () -> {
-				// 		i.animation.play('idle', true);
-				// 		i.animation.finishCallback = null;
-				// 	}
-				// }
+				for (i in creatureFeature.members) {
+					i.animation.play('cheer', true);
+					i.animation.finishCallback = () -> {
+						i.animation.play('idle', true);
+						i.animation.finishCallback = null;
+					}
+				}
 			}
 		}
 	}
 	//modManager.queueEase(1072, 1088, "tipsy", 0.25, 'quartInOut');
 
-if(curStep > 1084 && curStep < 1352) {
-    var step = curStep;
-    var prog = 0;
-    var inLen = 8;
-    var outLen = 12;
+	if(curStep > 1084 && curStep < 1352) {
+			var step = curStep;
+			var prog = 0;
+			var inLen = 8;
+			var outLen = 12;
 
-    var localStep = step - (1088 - 4);
-    var endStep = 1344 - 1088;
-    if (localStep <= inLen) {
-        prog = localStep / inLen;
-    } else if (localStep >= endStep + outLen) {
-        prog = 0;
-    } else if (localStep >= endStep) {
-        prog = 1 - ((localStep - endStep) / outLen);
-    } else prog = 1;
+			var localStep = step - (1088 - 4);
+			var endStep = 1344 - 1088;
+			if (localStep <= inLen) {
+				prog = localStep / inLen;
+			} else if (localStep >= endStep + outLen) {
+				prog = 0;
+			} else if (localStep >= endStep) {
+				prog = 1 - ((localStep - endStep) / outLen);
+			} else prog = 1;
 
-    var s = FlxMath.fastSin(3.14 * (step / 4));
-    var c = FlxMath.fastCos(3.14 * (step / 4));
+			var s = FlxMath.fastSin(3.14 * (step / 4));
+			var c = FlxMath.fastCos(3.14 * (step / 4));
 
-    var transformXTarget = c * 45 * prog;
-    var transformYTarget = -Math.abs(s * 45 * prog);
-    var confusionTarget = c * (45 / 4) * prog;
-    var flipTarget = s * 0.125 * prog;
-    var stretchTarget = c * 0.25 * prog;
-    var squishTarget = s * 0.25 * prog;
+			var transformXTarget = c * 45 * prog;
+			var transformYTarget = -Math.abs(s * 45 * prog);
+			var confusionTarget = c * (45 / 4) * prog;
+			var flipTarget = s * 0.125 * prog;
+			var stretchTarget = c * 0.25 * prog;
+			var squishTarget = s * 0.25 * prog;
 
-    var t = Math.min(elapsed * 64, 1);
+			var t = Math.min(elapsed * 64, 1);
 
-    transformXlerp = lerp(transformXlerp, transformXTarget, t);
-    transformYlerp = lerp(transformYlerp, transformYTarget + 50, t);
-    confusionlerp = lerp(confusionlerp, confusionTarget, t);
-    fliplerp = lerp(fliplerp, flipTarget, t);
-    stretchlerp = lerp(stretchlerp, stretchTarget, t);
-    squishlerp = lerp(squishlerp, squishTarget, t);
+			transformXlerp = lerp(transformXlerp, transformXTarget, t);
+			transformYlerp = lerp(transformYlerp, transformYTarget + 50, t);
+			confusionlerp = lerp(confusionlerp, confusionTarget, t);
+			fliplerp = lerp(fliplerp, flipTarget, t);
+			stretchlerp = lerp(stretchlerp, stretchTarget, t);
+			squishlerp = lerp(squishlerp, squishTarget, t);
 
-    for(i in 0...4){
-        var baseX = 415 + i * 113; 
-        var offsetX = fliplerp*i * 113;
-        playerStrums.members[i].x = transformXlerp + baseX + offsetX;
-        playerStrums.members[i].y = transformYlerp;
-        playerStrums.members[i].angle = confusionlerp;
-        playerStrums.members[i].noteAngle = confusionlerp;
-        playerStrums.members[i].scale.x = 0.7 + stretchlerp;
-        playerStrums.members[i].scale.y = 0.7 + squishlerp;
-    }
-	for (notes in player.notes){
-		var baseX = notes.x;
-		var baseY = notes.y;
-		notes.x = baseX + transformXlerp;
-		notes.y = baseY + transformYlerp;
-		notes.scale.x = 0.7 + stretchlerp;
-		notes.scale.y = 0.7 + squishlerp;
-        notes.angle = confusionlerp;
+			for(i in 0...4){ 
+				var offsetX = fliplerp*i * 113;
+				playerStrums.members[i].x = transformXlerp + 415 + i * 113 + offsetX;
+				playerStrums.members[i].y = transformYlerp;
+				playerStrums.members[i].angle = confusionlerp;
+				playerStrums.members[i].noteAngle = confusionlerp;
+				playerStrums.members[i].scale.x = 0.7 + stretchlerp;
+				playerStrums.members[i].scale.y = 0.7 + squishlerp;
+			}
+			for (notes in player.notes){
+				var baseX = notes.x;
+				var baseY = notes.y;
+				notes.x = baseX + transformXlerp;
+				notes.y = baseY + transformYlerp;
+				notes.scale.x = 0.7 + stretchlerp;
+				notes.scale.y = 0.7 + squishlerp;
+				notes.angle = confusionlerp;
 
+			}
+		}
+	//if(curStep < 2416 && curStep > 2432) tipsy = 0.25 //num tween it later
+	if(curStep > 2428 && curStep < 2652){
+		var prog = 0;
+		var inLen = 8;
+		var outLen = 12;
+		var step = curStep;
+		var localStep = step - (2432 - 4);
+		var endStep = 2640 - 2432;
+		if (localStep <= inLen) {
+			prog = localStep / inLen;
+		} else if (localStep >= endStep + outLen) {
+			prog = 0;
+		} else if (localStep >= endStep) {
+			prog = 1 - ((localStep - endStep) / outLen);
+		} else
+			prog = 1;
+
+		var s = FlxMath.fastSin(3.14 * (step / 4));
+		var c = FlxMath.fastCos(3.14 * (step / 4));
+
+
+		var s = FlxMath.fastSin(3.14 * (step / 4));
+		var c = FlxMath.fastCos(3.14 * (step / 4));
+
+
+	// 			setValue("transformX", c * 45 * prog);
+	// 			setValue("transformY", -Math.abs(s * 45 * prog));
+	// 			setValue("confusion", c * (45 / 4) * prog);
+	// 			setValue("flip", s * (0.125) * prog);
+	// 			setValue("stretch", c * (0.25) * prog);
+	// 			setValue("squish", s * (0.25 * 0.75) * prog);
+
+		var transformXTarget = c * 45 * prog;
+		var transformYTarget = -Math.abs(s * 45 * prog);
+		var confusionTarget = c * (45 / 4) * prog;
+		var flipTarget = s * (0.125) * prog;
+		var stretchTarget = c * (0.25) * prog;
+		var squishTarget = s * (0.25 * 0.75) * prog;
+
+		var t = Math.min(elapsed * 64, 1);
+
+		transformXlerp = lerp(transformXlerp, transformXTarget, t);
+		transformYlerp = lerp(transformYlerp, transformYTarget + 50, t);
+		confusionlerp = lerp(confusionlerp, confusionTarget, t);
+		fliplerp = lerp(fliplerp, flipTarget, t);
+		stretchlerp = lerp(stretchlerp, stretchTarget, t);
+		squishlerp = lerp(squishlerp, squishTarget, t);
+
+		for(i in 0...4){ 
+			var offsetX = fliplerp*i * 113;
+			playerStrums.members[i].x = transformXlerp + 415 + i * 113 + offsetX;
+			playerStrums.members[i].y = transformYlerp;
+			playerStrums.members[i].angle = confusionlerp;
+			playerStrums.members[i].noteAngle = confusionlerp;
+			playerStrums.members[i].scale.x = 0.7 + stretchlerp;
+			playerStrums.members[i].scale.y = 0.7 + squishlerp;
+		}
+		for (notes in player.notes){
+			var baseX = notes.x;
+			var baseY = notes.y;
+			notes.x = baseX + transformXlerp;
+			notes.y = baseY + transformYlerp;
+			notes.scale.x = 0.7 + stretchlerp;
+			notes.scale.y = 0.7 + squishlerp;
+			notes.angle = confusionlerp;
+
+		}
 	}
-}
-}
+			// 		queueEase(2416, 2432, "tipsy", 0.25, 'quartInOut');
+
+	// 		modManager.queueFunc(2432 - 4, 2640 + 12, function(event, step) {
+	// 			var prog = 0;
+	// 			var inLen = 8;
+	// 			var outLen = 12;
+
+	// 			var localStep = step - (2432 - 4);
+	// 			var endStep = 2640 - 2432;
+	// 			if (localStep <= inLen) {
+	// 				prog = localStep / inLen;
+	// 			} else if (localStep >= endStep + outLen) {
+	// 				prog = 0;
+	// 			} else if (localStep >= endStep) {
+	// 				prog = 1 - ((localStep - endStep) / outLen);
+	// 			} else
+	// 				prog = 1;
+
+	// 			var s = FlxMath.fastSin(3.14 * (step / 4));
+	// 			var c = FlxMath.fastCos(3.14 * (step / 4));
+
+	// 			setValue("transformX", c * 45 * prog);
+	// 			setValue("transformY", -Math.abs(s * 45 * prog));
+	// 			setValue("confusion", c * (45 / 4) * prog);
+	// 			setValue("flip", s * (0.125) * prog);
+	// 			setValue("stretch", c * (0.25) * prog);
+	// 			setValue("squish", s * (0.25 * 0.75) * prog);
+	// 		});
+	}
 }
 
 // function onSpawnNotePost(note) {

@@ -10,7 +10,7 @@
 				"CLASSIC",
 				"In"
 			],
-			"time": 333.333333333333,
+			"time": 0,
 			"name": "Camera Movement"
 		},
 		{
@@ -43,8 +43,8 @@
 		{
 			"params": [
 				2,
-				-50,
-				400,
+				0,
+				0,
 				8.5,
 				true,
 				"quad",

@@ -1,0 +1,7 @@
+<!DOCTYPE codename-engine-character>
+<character y="-160" sprite="gf/GF_assets_COSTUME_DARK" camx="-120" icon="gf" color="#A5004D" applyStageMatrix="true">
+	<anim name="danceLeft" anim="GFWeek2/GirlfriendDARK/GFIdle" y="-9" indices="30,0..14"/>
+	<anim name="danceRight" anim="GFWeek2/GirlfriendDARK/GFIdle" y="-9" indices="15..29"/>
+	<anim name="cheer" anim="GFWeek2/GirlfriendDARK/GFCheer" y="-9"/>
+	<anim name="scared" anim="GFWeek2/GirlfriendDARK/GFScared" y="-9"/>
+</character>

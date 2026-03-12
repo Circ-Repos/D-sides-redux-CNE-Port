@@ -1,0 +1,14 @@
+{
+	"opponentModeAllowed": false,
+	"difficulties": [
+		"normal",
+		"hard"
+	],
+	"icon": "face",
+	"coopAllowed": false,
+	"stepsPerBeat": 4,
+	"displayName": "Endless",
+	"beatsPerMeasure": 4,
+	"needsVoices": true,
+	"bpm": 162
+}

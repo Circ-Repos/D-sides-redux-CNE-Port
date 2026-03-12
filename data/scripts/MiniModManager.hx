@@ -1,4 +1,3 @@
-// --- MODIFIERS STATE ---
 var mods = {
     transformX: 0.0,
     transformY: 0.0,
@@ -13,22 +12,18 @@ var mods = {
     flip: 0.0
 };
 
-// --- DEFAULT NOTE DATA (flattened for performance) ---
 var defaultX:Array<Float> = [];
 var defaultY:Array<Float> = [];
 var defaultAngle:Array<Float> = [];
 var defaultScaleX:Array<Float> = [];
 var defaultScaleY:Array<Float> = [];
 
-// --- EVENT QUEUES ---
 var easeEvents:Array<{start:Int, end:Int, mod:String, target:Float, ease:String, started:Bool, startValue:Float}> = [];
 var queueSetEvents:Array<{step:Int, mod:String, value:Float, executed:Bool}> = [];
 var queuedOnce:Array<{step:Int, func:Void->Void, executed:Bool}> = [];
 
-// --- PRECOMPUTED SIN CACHE FOR DRUNK MOD ---
 var precomputedSin:Array<Float> = [];
 
-// --- STORE BASE NOTE POSITIONS ---
 function storeDefaults() {
     defaultX = [];
     defaultY = [];
@@ -48,13 +43,12 @@ function storeDefaults() {
             defaultScaleX.push(note.scale.x);
             defaultScaleY.push(note.scale.y);
 
-            precomputedSin.push(Math.sin(i)); // precompute per-note sin for drunk
+            precomputedSin.push(Math.sin(i)); 
             i++;
         }
     }
 }
 
-// --- SET / GET VALUE ---
 public function setValue(name:String, value:Float) {
     switch(name) {
         case "transformX": mods.transformX = value;
@@ -89,7 +83,6 @@ public function getValue(name:String):Float {
     }
 }
 
-// --- QUEUE FUNCTIONS ---
 public function queueSet(step:Int, mod:String, value:Float) {
     queueSetEvents.push({step: step, mod: mod, value: value, executed: false});
 }
@@ -102,7 +95,6 @@ public function queueFuncOnce(step:Int, func:Void->Void) {
     queuedOnce.push({step: step, func: func, executed: false});
 }
 
-// --- EASING ---
 public function applyEase(t:Float, type:String):Float {
     switch(type) {
         case "linear": return t;
@@ -114,9 +106,7 @@ public function applyEase(t:Float, type:String):Float {
     }
 }
 
-// --- STEP HIT PROCESSOR ---
 function stepHit() {
-    // Process queueSet
     for (event in queueSetEvents) {
         if (!event.executed && curStep >= event.step) {
             setValue(event.mod, event.value);
@@ -125,7 +115,6 @@ function stepHit() {
     }
     queueSetEvents = queueSetEvents.filter(function(e) return !e.executed);
 
-    // Process queueEase
     for (event in easeEvents) {
         if (curStep < event.start) continue;
 
@@ -150,7 +139,6 @@ function stepHit() {
     }
     easeEvents = easeEvents.filter(function(e) return curStep < e.end);
 
-    // Process queuedOnce
     for (event in queuedOnce) {
         if (!event.executed && curStep >= event.step) {
             event.executed = true;
@@ -160,7 +148,6 @@ function stepHit() {
     queuedOnce = queuedOnce.filter(function(e) return !e.executed);
 }
 
-// --- POST UPDATE NOTE PROCESSING (FAST) ---
 function postUpdate(elapsed:Float) {
     var tX = mods.transformX;
     var tY = mods.transformY;
@@ -187,7 +174,6 @@ function postUpdate(elapsed:Float) {
             var baseScaleX = if (i < defaultScaleX.length) defaultScaleX[i] else 1;
             var baseScaleY = if (i < defaultScaleY.length) defaultScaleY[i] else 1;
 
-            // Apply mods
             var x = baseX + tX + (drunk != 0 ? (drunkSinBase + precomputedSin[i]) * 50 * drunk : 0);
             var y = baseY + tY + (beat != 0 ? beatSinBase * 20 * beat : 0);
             if (reverse > 0) y = FlxG.height - y;
