@@ -1,6 +1,6 @@
 <!DOCTYPE codename-engine-character>
 <character x="0" y="0" sprite="bf/BFAnims" flipX="true" camx="190" camy="-70" isPlayer="true" icon="icon-bfhair" color="#E455D8">
 	<anim name="blah" anim="BFBlah" loop="true"/>
-	<anim name="laugh" anim="BFLaugh" x="47" y="11"/>
+	<anim name="laugh" anim="BFLaugh" x="47" y="11" loop="true"/>
 	<anim name="taunt" anim="BFCooCoo" x="-5" y="-6" loop="true"/>
 </character>

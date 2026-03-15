@@ -3,7 +3,28 @@ import funkin.editors.charter.Charter;
 
 var saveData = FlxG.save.data;
 
+if(loadTime[0]) introLength = 0.001;
+
 function onPlayerMiss(_) if(saveData.CNEAdjustablesOneMiss && !saveData.CNEAdjustablesPractice) health = 0;
+
+function onCountdown(_) if(loadTime[0]) _.cancelled = true;
+
+function onStartSong(){
+    if(loadTime[0]){
+        new FlxTimer().start(0.001, function(){
+            var time = loadTime[1];
+
+            Conductor.songPosition = time;
+
+            for (strumLine in strumLines.members) strumLine.vocals.play(true, time);
+            vocals.play(true, time);
+            inst.play(true, time);
+
+            for (strumLine in strumLines.members) for(notes in strumLine.notes) if(notes.strumTime <= loadTime[1]) notes.destroy();
+            loadTime[0] = false;
+        });
+    }
+}
 
 function update(){
     if(saveData.CNEAdjustablesUsableOutside){
@@ -47,7 +68,6 @@ function postUpdate(elapsed){
     if(playbackSetting != saveData.CNEAdjustablesPlayback){
         if(usingExtraDebug) return;
         FlxG.timeScale = playbackSetting = saveData.CNEAdjustablesPlayback;
-        for(strumLine in strumLines.members) strumLine.vocals.pitch = saveData.CNEAdjustablesPlayback;
     }
 
     if(saveData.CNEAdjustablesUsableOutside){
@@ -65,6 +85,8 @@ function postUpdate(elapsed){
 
             if(FlxG.keys.justPressed.SEVEN && !PlayState.chartingMode) FlxG.switchState(new Charter(PlayState.SONG.meta.name, PlayState.difficulty, null, true));
         }
+
+        if(FlxG.keys.justPressed.ONE || FlxG.keys.justPressed.TWO || FlxG.keys.justPressed.FOUR || FlxG.keys.justPressed.FIVE) if(saveData.CNEAdjustablesUsableOutside) Framerate.codenameBuildField.text = 'Adjustables Settings\nPlayback Rate: ' + saveData.CNEAdjustablesPlayback + '\nBotplay: ' + saveData.CNEAdjustablesBotplay + '\nPractice Mode: ' + saveData.CNEAdjustablesPractice;
     }
 }
 

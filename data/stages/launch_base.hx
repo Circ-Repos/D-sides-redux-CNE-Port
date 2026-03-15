@@ -39,6 +39,7 @@ var bro:Float;
 var totalElapsed:Float = 0;
 var fucked_up:Bool = true;
 var fucked_up_icons:Bool = true;
+importScript('data/scripts/Char Based Displacement');
 
 function onCountdown(event){
     event.cancel();
@@ -378,6 +379,26 @@ function refreshhealthbarcolors(opp:Int,player:Int){
 }
 var songName = 'sexecution';
 function postCreate() {
+		playCamOffset = [
+		[5,5],  
+		[5,5],   
+		[5,5],  
+		[5,5]
+	];
+
+	gfCamOffset = [
+		[0,0],
+		[0,0],
+		[0,0],
+		[0,0]
+	];
+
+	opponentCamOffset = [
+		[0,0],
+		[0,0],
+		[0,0],
+		[0,0]
+	];
 	var currSize = Capabilities.screenResolutionX - window.width;
 	trace(currSize);
 	//if(currSize > 10 && currSize < 500 && !Options.lowMemoryMode) windowfuckery = true;
@@ -582,6 +603,26 @@ function stepHit(){
 
 
 				stageshit = 1;
+				playCamOffset = [
+					[20,0],  
+					[0,20],   
+					[0,20], 
+					[20,0]  
+				];
+
+				gfCamOffset = [
+					[20,0],  
+					[0,20],   
+					[0,20], 
+					[20,0]  
+				];
+
+				opponentCamOffset = [
+					[20,0],  
+					[0,20],   
+					[0,20], 
+					[20,0]  
+				];
 				camGame.addShader(chud_shader);
 
 				for (item in fakebg) item.visible = false;

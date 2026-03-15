@@ -2,6 +2,10 @@
 import funkin.backend.system.Conductor;
 import openfl.filters.ShaderFilter;
 import openfl.display.BlendMode;
+
+import hxvlc.flixel.FlxVideo;
+import hxvlc.flixel.FlxVideoSprite;
+import hxvlc.openfl.Video;
 //import HSLColorSwap;
 import funkin.backend.shaders.WiggleEffect;
 import flixel.text.FlxTextAlign;
@@ -14,6 +18,8 @@ import flixel.text.FlxText;
 importScript('data/scripts/updatedEvents'); //awesome sauce bru
 var skipIntro:Bool = Options.lowMemoryMode;
 //importScript('data/scripts/MiniModManager');
+importScript('data/scripts/Char Based Displacement');
+
 var black:FlxSprite;
 //var grayscale = new HSLColorSwap();
 //grayscale.saturation = -0.5;
@@ -32,6 +38,17 @@ var bgCam = FlxCamera;
 //var bambino:Character;
 var cutscene:FunkinVideoSprite;
 var cutscene2:FunkinVideoSprite;
+
+function onSubstateOpen(){ 
+    if (cutscene != null) cutscene.pause();
+    if (cutscene2 != null) cutscene2.pause();
+}
+function onSubstateClose(){
+    if (cutscene != null) cutscene.resume();
+    if (cutscene2 != null) cutscene2.resume();
+}
+function onFocus() if (paused) onSubstateOpen(); // lil fix for when the window regains focus
+
 function relayer(obj,layer){
 	remove(obj,true);
 	insert(layer,obj);
@@ -128,9 +145,9 @@ function onCountdown(e) e.cancel();
 
 function stepHit(){
 	switch(curStep){
-		case 71:
-			FlxTween.tween(PlayState.instance.camGame.scroll, {x: dadCam[0]}, 5);
-			FlxTween.tween(PlayState.instance.camFollow, {x: dadCam[0]}, 5);
+		// case 71:
+		// 	FlxTween.tween(PlayState.instance.camGame.scroll, {x: dadCam[0]}, 5);
+		// 	FlxTween.tween(PlayState.instance.camFollow, {x: dadCam[0]}, 5);
 
 		case 224:
 			PlayState.instance.strumLines.members[0].characters[1].y += 150;
@@ -140,10 +157,9 @@ function stepHit(){
 			PlayState.instance.defaultCamZoom = 1.105;
 			PlayState.instance.camZooming = true;
 		case 288:
-			
 			dadCam = [325, 525];
-			FlxTween.tween(camFollow, {x: 325}, 5);
-			FlxTween.tween(FlxG.camera, {zoom: 1}, 5);
+			//FlxTween.tween(camFollow, {x: 325}, 5);
+			//FlxTween.tween(FlxG.camera, {zoom: 1}, 5);
 			PlayState.instance.defaultCamZoom = 1;
 			boyfriend.danceInterval = 4;
 		case 368:
@@ -151,7 +167,7 @@ function stepHit(){
 
 			FlxG.camera.zoom = 1.3;
 			PlayState.instance.defaultCamZoom = 1.3;
-			snapCamToPos(1250, 575, false);
+			//snapCamToPos(1250, 575, false);
 			boyfriend.playAnim('singUP');
 		case 372:
 			snapCamToPos(200, 450);
@@ -331,13 +347,13 @@ function stepHit(){
 			FlxTween.tween(PlayState.instance.camFollow, {x: dadCam[0], y: dadCam[1]}, 1.5, {ease: FlxEase.quadInOut});
 
 		case 2144:
-			camFollow.y += 100;
+			//camFollow.y += 100;
 			FlxTween.tween(camHUD, {alpha: 0}, 0.125);
 			FlxTween.cancelTweensOf(PlayState.instance, defaultCamZoom);
 			defaultCamZoom = 0.9;
 
 			thoughtBubble.animation.play('pop', true);
-			snapCamToPos(325, 450, true);
+			//snapCamToPos(325, 450, true);
 			new FlxTimer().start(0.5,function(t)
 			{
 			 	thoughtBubble.visible = false;
@@ -348,25 +364,26 @@ function stepHit(){
 			// 	thoughtBubble.kill();
 			// });
 		case 2170:
-			snapCamToPos(1250, 635, true);
+			//snapCamToPos(1250, 635, true);
 			PlayState.instance.strumLines.members[1].characters[0].visible = true;
 			PlayState.instance.strumLines.members[1].characters[0].alpha = 1;
 			
 			//boyfriend.playAnimForDuration('hey', 0.6, true);
 			PlayState.instance.strumLines.members[1].characters[0].playAnim('hey', true, 'SING', false, 0);
 		case 2176:
-			snapCamToPos(325, 525, true);
+			//snapCamToPos(325, 525, true);
 			PlayState.instance.strumLines.members[1].characters[0].alpha = 0;
 			PlayState.instance.strumLines.members[1].characters[1].visible = true;
 			PlayState.instance.strumLines.members[1].characters[1].alpha = 1;
+			//PlayState.instance.strumLines.members[1].characters[0].playAnim('Idle', true, 'SING', false, 0);
 		case 2218:
-			snapCamToPos(1250, 635, true);
+			//snapCamToPos(1250, 635, true);
 			camGame.zoom = 0.9;
 			defaultCamZoom = 0.9;
 
 			PlayState.instance.strumLines.members[1].characters[0].visible = false;
 			PlayState.instance.strumLines.members[1].characters[1].visible = true;
-			PlayState.instance.strumLines.members[1].characters[1].animation.play('blah', true);
+			PlayState.instance.strumLines.members[1].characters[1].animation.play('blah', true, 'LOCK', false, 0);
 		case 2232:
 			snapCamToPos(325, 525, true);
 
@@ -420,9 +437,12 @@ function stepHit(){
 			camGame.filters = [new ShaderFilter(high)];
 			camGame.zoom = 1;
 			defaultCamZoom = 1;
-			FlxTween.tween(camHUD, {alpha: 1}, 1);
+			camHUD.alpha = 1;
 			black.alpha = 0;
-			//cutscene.play(); //cutscene video stuff
+			cutscene.alpha = 1;
+            cutscene.bitmap.time = 0;
+			cutscene.camera = camOther;
+			cutscene.play(); //cutscene video stuff
 			PlayState.instance.strumLines.members[0].characters[1].alpha = 0;
 			PlayState.instance.strumLines.members[0].characters[2].alpha = 1;
 
@@ -461,19 +481,58 @@ function stepHit(){
 			PlayState.instance.strumLines.members[0].characters[2].setPosition(0, FlxG.height);
 			PlayState.instance.strumLines.members[1].characters[2].camera = camHUD;
 			PlayState.instance.strumLines.members[0].characters[2].camera = camHUD;
-			PlayState.instance.strumLines.members[1].characters[2].setPosition(0 - 200, FlxG.height);
+			PlayState.instance.strumLines.members[1].characters[2].setPosition(FlxG.width - 200, FlxG.height);
 
 			PlayState.instance.strumLines.members[1].characters[2].setPosition(825, FlxG.height);
 
 			FlxTween.tween(PlayState.instance.strumLines.members[0].characters[2], {y: 90}, 1, {ease: FlxEase.circOut});
-			FlxTween.tween(PlayState.instance.strumLines.members[1].characters[2], {y: 350}, 1, {startDelay: 1.625, ease: FlxEase.circOut});
+			FlxTween.tween(PlayState.instance.strumLines.members[1].characters[2], {y: FlxG.height - PlayState.instance.strumLines.members[1].characters[2].height - 15}, 1, {startDelay: 1.625, ease: FlxEase.circOut});
 
 			wave.waveFrequency = 8;
 			wave.waveAmplitude = 0.06125 * 1.25;
 			wave.waveSpeed = 2.5;
 			geeked = true;
 			highamnt = 0.425;
+		case 2640:
+			geeked = false;
+			defaultCamZoom = 0.5;
+			camGame.visible = false;
+			bgCam.visible = false;
+			//bambino.visible = false;
 
+			bg.animation.play('week_2monster', true);
+			// grayscale.saturation = 0;
+			// grayscale.lightness = 0;
+			// grayscale.hue = 0;
+
+			wave.waveFrequency = 4;
+			wave.waveAmplitude = 0.06125 * 1.25;
+			wave.waveSpeed = 0.75;
+			camZooming = false;
+
+			beatsPerZoom = 99999;
+			PlayState.instance.strumLines.members[0].characters[2].visible = PlayState.instance.strumLines.members[1].characters[2].visible = PlayState.instance.strumLines.members[2].characters[1].visible = false;
+		case 2672:
+			FlxTween.tween(camHUD, {alpha: 0}, 1);
+			gf.visible = false;
+			snapCamToPos(gfCam[0], dadCam[1], true);
+			bgCam.visible = true;
+
+			bgOld.alpha = 0;
+			bg.alpha = 0;
+			FlxTween.tween(bg, {alpha: 1}, 15, {
+				onComplete: () -> {
+					bgOld.alpha = 1;
+					FlxTween.tween(bg, {alpha: 0}, 30);
+				}
+			});
+		case 3120:
+			bgCam.visible = false;
+		case 3152:
+			cutscene2.camera = camOther;
+			cutscene2.alpha = 1;
+            cutscene2.bitmap.time = 0;
+			cutscene2.play();
 	}
 }
 /*
@@ -616,14 +675,39 @@ function stepHit(){
 
 var warningTxt;
 var middleXPos = 415;
-
+function doEndingShit(){
+	camHUD.flash(FlxColor.RED, 2);
+	cutscene.visible = false;
+}
 function postCreate() {
+
+	playCamOffset = [
+		[-30,0],
+		[0,25],
+		[0,-40],
+		[30,0]
+	];
+
+	gfCamOffset = [
+		[-20,0],
+		[0,20],
+		[0,-20],
+		[20,0]
+	];
+
+	opponentCamOffset = [
+		[-30,0],
+		[0,30],
+		[0,-30],
+		[30,0]
+	];
+
 	PlayState.instance.strumLines.members[0].characters[2].alpha = PlayState.instance.strumLines.members[0].characters[1].alpha = PlayState.instance.strumLines.members[1].characters[2].alpha = PlayState.instance.strumLines.members[1].characters[1].alpha = PlayState.instance.strumLines.members[2].characters[1].alpha = 0;
 
-	testCube = new FlxSprite(0,0); //was for testing the modchart
-	testCube.makeGraphic(100,100,FlxColor.RED);
-	testCube.camera = camHUD;
-	testCube.screenCenter();
+	// testCube = new FlxSprite(0,0); //was for testing the modchart
+	// testCube.makeGraphic(100,100,FlxColor.RED);
+	// testCube.camera = camHUD;
+	// testCube.screenCenter();
 	//add(testCube);
 	PlayState.instance.strumLines.members[0].characters[1].alpha = 0.0001;
 	PlayState.instance.strumLines.members[3].characters[0].alpha = 0.0001;
@@ -652,66 +736,12 @@ function postCreate() {
 	warningTxt.alpha = 0;
 	add(warningTxt);
 
-	// bambino = new Character(550, -550, 'monsterlemon');
-	// bambino.y -= bambino.height;
-	// add(bambino);
-	// playFields.members[2].autoPlayed = true;
-	// playFields.members[2].playerControls = false;
-	// playFields.members[2].owner = bambino;
-
-	// setValue("alpha", 1, 2);
-	// setValue("transformY", Options.downScroll ? 300 : -300, 2);
-	// queueEase(1366, 1374, "alpha", 0, 'linear', 2);
-	// queueEase(1366, 1374, "transformY", Options.downScroll ? 50 : -50, 'bounceOut');
-
-	// queueEase(1366, 1374, "transformZ", -0.125, 'bounceOut');
-	// queueEase(1366, 1374, "transformX", 145, 'bounceOut', 0);
-	// queueEase(1366, 1374, "transformX", -145, 'bounceOut', 1);
-	// queueEase(1366, 1374, "transformY", Options.downScroll ? 50 : -50, 'bounceOut');
-
-	// queueEase(1606, 1622, "alpha", 1, 'linear', 2);
-	// queueEase(1606, 1622, "transformX", 0, 'quartInOut');
-	// queueEase(1606, 1622, "transformY", 0, 'quartInOut');
-	// queueEase(1606, 1622, "transformZ", 0, 'quartInOut');
-
-
-	// queueEase(1648, 1712, "alpha", 1, 'linear', 0);
-	// queueEase(1872, 1888, "opponentSwap", 0.5, 'backIn');
-	// queueEase(1872, 1888, "alpha", 0.2, 'backIn', 1);
-
-	// queueEase(2080, 2140, "alpha", 1, 'linear', 1);
-
-	// queueSet(2368, "alpha", 0, 0);
-	// queueSet(2368, "alpha", 0, 1);
-	// queueSet(2368, "opponentSwap", 0);
-
-	// queueEase(2416, 2432, "opponentSwap", 0.5, 'quartInOut');
-	// queueEase(2416, 2432, "alpha", 1, 'quartInOut', 1);
-
 	if(!skipIntro){
-		// bambino.camera = bgCam;
 
-		// monsterAnims = new Character(-62, 198, 'monster-anims');
-		// monsterAnims.visible = false;
-		// monsterAnims.onAnimationFinish.add((name) -> {
-		// 	monsterAnims.visible = false;
-		// 	dad.visible = true;
-
-		// 	FlxTimer.wait(0.5, monsterAnims.kill);
-		// });
-		// add(monsterAnims);
 		gf.camera = bgCam;
 		relayer(gf, 99);
 		PlayState.instance.strumLines.members[1].characters[1].x = bf.x + 55;
 		PlayState.instance.strumLines.members[1].characters[1].y = bf.y + 300 - 50;
-
-		// bfAnim = new FlxSprite(boyfriendGroup.x + 55, boyfriendGroup.y + boyfriend.y - 150).setFrames(Paths.getSparrowAtlas('cutscenes/monster/BFAnims'));
-		// bfAnim.animation.addByPrefix('taunt', 'BFCooCoo', 24, true);
-		// bfAnim.animation.addByPrefix('laugh', 'BFLaugh', 24, true);
-		// bfAnim.animation.addByPrefix('blah', 'BFBlah', 24, true);
-		// bfAnim.animation.play('taunt');
-		// bfAnim.visible = false;
-		// add(bfAnim);
 
 		thoughtBubble = new FlxSprite(500, 150).setFrames(Paths.getSparrowAtlas('cutscenes/monster/bubble'));
 		thoughtBubble.animation.addByPrefix('bubble', 'bub', 24, false);
@@ -719,29 +749,40 @@ function postCreate() {
 		thoughtBubble.animation.play('bubble');
 		thoughtBubble.visible = false;
 		add(thoughtBubble);
+		cutscene = new FlxVideoSprite(0, 0);
+		cutscene.load(Paths.video('Chester'));
+		cutscene.antialiasing = true;
+		cutscene.camera = camOther;
+		cutscene.bitmap.onFormatSetup.add(function():Void
+		{
+			if (cutscene.bitmap != null && cutscene.bitmap.bitmapData != null)
+			{
+				final scale:Float = Math.min(FlxG.width / cutscene.bitmap.bitmapData.width, FlxG.height / cutscene.bitmap.bitmapData.height);
+		
+				cutscene.setGraphicSize(cutscene.bitmap.bitmapData.width * scale, cutscene.bitmap.bitmapData.height * scale);
+				cutscene.updateHitbox();
+				cutscene.screenCenter();
+			}
+		});
+		cutscene.bitmap.onEndReached.add(doEndingShit);
+		//add(cutscene);
 
-		// cutscene = new FunkinVideoSprite();
-		// cutscene.onFormat(() -> {
-		// 	cutscene.camera = camOther;
-		// 	cutscene.setGraphicSize(1290);
-		// 	cutscene.updateHitbox();
-		// });
-		// cutscene.load(Paths.video('Chester'), [FunkinVideoSprite.muted]);
-		// cutscene.onEnd(() -> {
-		// 	camHUD.flash(FlxColor.RED, 2);
-		// });
-		// add(cutscene);
-
-		// cutscene2 = new FunkinVideoSprite();
-		// cutscene2.onFormat(() -> {
-		// 	cutscene2.camera = camOther;
-		// 	cutscene2.setGraphicSize(1290);
-		// 	cutscene2.updateHitbox();
-		// });
-		// cutscene2.load(Paths.video('ChesterEnd'), [FunkinVideoSprite.muted]);
-		// add(cutscene2);
-
-
+		cutscene2 = new FlxVideoSprite(0, 0);
+		cutscene2.load(Paths.video('ChesterEnd'));
+		cutscene2.antialiasing = true;
+		cutscene2.camera = camOther;
+		cutscene2.bitmap.onFormatSetup.add(function():Void
+		{
+			if (cutscene2.bitmap != null && cutscene2.bitmap.bitmapData != null)
+			{
+				final scale:Float = Math.min(FlxG.width / cutscene2.bitmap.bitmapData.width, FlxG.height / cutscene2.bitmap.bitmapData.height);
+		
+				cutscene2.setGraphicSize(cutscene2.bitmap.bitmapData.width * scale, cutscene2.bitmap.bitmapData.height * scale);
+				cutscene2.updateHitbox();
+				cutscene2.screenCenter();
+			}
+		});
+		//add(cutscene2);
 
 		//if (Options.gameplayShaders && Options.flashingMenu)
 		//new ShaderFilter(grayscale.shader),
@@ -753,93 +794,30 @@ function postCreate() {
 
 		//isCameraOnForcedPos = true;
 
+		PlayState.instance.defaultCamZoom = 0.75;
+	}	
+    cacheVideos();
 
-
-	// 	setValue("tipsySpeed", 3);
-	// 	queueEase(1072, 1088, "opponentSwap", 0.5, 'quartInOut');
-	// 	queueEase(1072, 1088, "alpha", 1, 'quartInOut', 1);
-
-	// 	if(ClientPrefs.modcharts)
-	// 	{
-	// 		queueEase(1072, 1088, "tipsy", 0.25, 'quartInOut');
-		
-	// 		modManager.queueFunc(1088 - 4, 1344 + 12, function(event, step) {
-	// 			var prog = 0;
-	// 			var inLen = 8;
-	// 			var outLen = 12;
-
-	// 			var localStep = step - (1088 - 4);
-	// 			var endStep = 1344 - 1088;
-	// 			if (localStep <= inLen) {
-	// 				prog = localStep / inLen;
-	// 			} else if (localStep >= endStep + outLen) {
-	// 				prog = 0;
-	// 			} else if (localStep >= endStep) {
-	// 				prog = 1 - ((localStep - endStep) / outLen);
-	// 			} else
-	// 				prog = 1;
-
-	// 			var s = FlxMath.fastSin(3.14 * (step / 4));
-	// 			var c = FlxMath.fastCos(3.14 * (step / 4));
-
-	// 			setValue("transformX", c * 45 * prog);
-	// 			setValue("transformY", -Math.abs(s * 45 * prog));
-	// 			setValue("confusion", c * (45 / 4) * prog);
-	// 			setValue("flip", s * (0.125) * prog);
-	// 			setValue("stretch", c * (0.25) * prog);
-	// 			setValue("squish", s * (0.25 * 0.75) * prog);
-	// 		});
-
-	// 	}
-
-	// 	queueEase(1344, 1360, "opponentSwap", 0, 'quartInOut');
-	// 	queueEase(1344, 1360, "alpha", 0, 'quartInOut', 1);
-	// 	queueEase(1344, 1360, "tipsy", 0, 'quartInOut');
-
-	// 	if(ClientPrefs.modcharts)
-	// 	{
-	// 		queueEase(2416, 2432, "tipsy", 0.25, 'quartInOut');
-
-	// 		modManager.queueFunc(2432 - 4, 2640 + 12, function(event, step) {
-	// 			var prog = 0;
-	// 			var inLen = 8;
-	// 			var outLen = 12;
-
-	// 			var localStep = step - (2432 - 4);
-	// 			var endStep = 2640 - 2432;
-	// 			if (localStep <= inLen) {
-	// 				prog = localStep / inLen;
-	// 			} else if (localStep >= endStep + outLen) {
-	// 				prog = 0;
-	// 			} else if (localStep >= endStep) {
-	// 				prog = 1 - ((localStep - endStep) / outLen);
-	// 			} else
-	// 				prog = 1;
-
-	// 			var s = FlxMath.fastSin(3.14 * (step / 4));
-	// 			var c = FlxMath.fastCos(3.14 * (step / 4));
-
-	// 			setValue("transformX", c * 45 * prog);
-	// 			setValue("transformY", -Math.abs(s * 45 * prog));
-	// 			setValue("confusion", c * (45 / 4) * prog);
-	// 			setValue("flip", s * (0.125) * prog);
-	// 			setValue("stretch", c * (0.25) * prog);
-	// 			setValue("squish", s * (0.25 * 0.75) * prog);
-	// 		});
-	// 	}
-
-	// 	addCharacterToList('bf-monster-dark', 0);
-	// 	addCharacterToList('monster-dark', 1);
-	// 	addCharacterToList('gf-monster-dark', 2);
-
-	// } else {
-	// 	defaultCamZoom = 0.75;
-	// 	camZooming = true;
-	// 	grayscale.saturation = 0;
-	// }
-	PlayState.instance.defaultCamZoom = 0.75;
-	}
-	
+}
+function cacheVideos(){
+	videoArray = [cutscene, cutscene2];
+    for (i in videoArray)
+    {
+        i.bitmap.rate = 1;
+        i.alpha = 0.001;
+        i.autoPause = true;
+        i.cameras = camHUD;
+        //i.screenCenter();
+        add(i);
+    }
+    for (i in videoArray)
+    {
+        i.play();
+        new FlxTimer().start(0.1, function(tmr) {
+			i.pause();
+            i.bitmap.time = 0;
+		});
+    }  
 }
 var camIntro = true;
 var camLock = false;
@@ -848,9 +826,9 @@ function onSongStart() {
 		camIntro = true;
 		var time = 20;
 		FlxTween.tween(FlxG.camera, {zoom: 1.3}, time);
-		FlxTween.tween(camFollow, {x: dadCam[0] - 120, y: 500}, time/2, {startDelay: time/2});
-		camFollow.x = (gfCam[0]);
-		camFollow.y = (450);
+		FlxTween.tween(camFollow, {x: dadCam[0], y: 500}, time/2, {startDelay: time/2});
+		camGame.scroll.x = (gfCam[0]);
+		camGame.scroll.y = (gfCam[1]);
 		FlxTween.tween(black, {alpha: 0}, 22, {ease: FlxEase.quadInOut});
 		FlxTween.tween(wave, {waveFrequency: 0, waveAmplitude: 0}, 17, {ease: FlxEase.quadInOut, startDelay: 8});
 		camGame.filters = [new ShaderFilter(wave.shader), new ShaderFilter(high)];
@@ -888,12 +866,21 @@ function beatHit() {
 
 var timer = 0;
 function postUpdate(elapsed:Float) {
+	if(dadCam == null){
+        camFollow.x += camDisplaceX * camStrength;
+        camFollow.y += camDisplaceY * camStrength;
+    }
+    else{
+        camTargetX += camDisplaceX * camStrength;
+        camTargetY += camDisplaceY * camStrength;
+    }
 	bgCam.scroll.x = FlxG.camera.scroll.x;
 	bgCam.scroll.y = FlxG.camera.scroll.y;
 	bgCam.angle = FlxG.camera.angle;
 	bgCam.zoom = FlxG.camera.zoom;
 	bgCam.x = FlxG.camera.x;
 	bgCam.y = FlxG.camera.y;
+
 	if (Options.camZoomOnBeat && camZooming) {
 		var beat = Conductor.getBeats(camZoomingEvery, camZoomingInterval, camZoomingOffset);
 		if (camZoomingLastBeat != beat) {
@@ -962,7 +949,7 @@ function update(elapsed) {
 		for (j in [i, i + 4]) {
 			if(curStep == i){
 				fuck *= -1;
-				camGame.zoom += 0.025;
+				camGame.zoom += 0.0025;
 				for (h in [bgCam, camGame, camHUD]) {
 					h.angle = 2 * fuck;
 					FlxTween.cancelTweensOf(h);
